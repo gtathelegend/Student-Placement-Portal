@@ -19,8 +19,13 @@ describe('AuthService, ResetPasswordComponent, and VerifyEmailComponent', () => 
   };
   let mockSupabaseService: any;
   let mockToast: jasmine.SpyObj<ToastService>;
+  let recoveryModeWritable = signal(false);
+  let sessionWritable = signal<any>(null);
 
   beforeEach(() => {
+    recoveryModeWritable = signal(false);
+    sessionWritable = signal<any>(null);
+
     mockAuthApi = {
       signUp: jasmine.createSpy('signUp').and.resolveTo({ data: { user: { id: 'u1', identities: [{}] }, session: null }, error: null }),
       resetPasswordForEmail: jasmine.createSpy('resetPasswordForEmail').and.resolveTo({ error: null }),
@@ -32,8 +37,8 @@ describe('AuthService, ResetPasswordComponent, and VerifyEmailComponent', () => 
     mockSupabaseService = {
       isConfigured: signal(true).asReadonly(),
       isInitialized: signal(true).asReadonly(),
-      isRecoveryMode: signal(false).asReadonly(),
-      session: signal<any>(null).asReadonly(),
+      isRecoveryMode: recoveryModeWritable.asReadonly(),
+      session: sessionWritable.asReadonly(),
       auth: mockAuthApi,
       from: jasmine.createSpy('from').and.returnValue({
         select: () => ({ eq: () => ({ single: async () => ({ data: { role: 'student', name: 'Test Student' } }) }) })
@@ -168,5 +173,49 @@ describe('AuthService, ResetPasswordComponent, and VerifyEmailComponent', () => 
     await fixtureErr.componentInstance.ngOnInit();
     expect(fixtureErr.componentInstance.status()).toBe('error');
     expect(fixtureErr.componentInstance.message()).toContain('expired');
+  });
+
+  it('7. AuthService global PASSWORD_RECOVERY handler should redirect from / and /auth/login, skip when on /auth/reset-password, and ignore ordinary SIGNED_IN', () => {
+    const router = TestBed.inject(Router);
+    let currentUrl = '/';
+    spyOnProperty(router, 'url', 'get').and.callFake(() => currentUrl);
+    const navSpy = spyOn(router, 'navigate');
+
+    TestBed.inject(AuthService);
+
+    // 1. Ordinary SIGNED_IN (isRecoveryMode = false) must NOT redirect
+    sessionWritable.set({ access_token: 'normal-tok', user: { id: 'u1' } });
+    TestBed.flushEffects();
+    expect(navSpy).not.toHaveBeenCalled();
+
+    // 2. Expired/invalid recovery (isRecoveryMode = true, session = null) must NOT redirect
+    sessionWritable.set(null);
+    recoveryModeWritable.set(true);
+    TestBed.flushEffects();
+    expect(navSpy).not.toHaveBeenCalled();
+
+    // 3. Recovery event falling back to '/' -> redirects to /auth/reset-password
+    currentUrl = '/';
+    sessionWritable.set({ access_token: 'rec-tok', user: { id: 'u1' } });
+    TestBed.flushEffects();
+    expect(navSpy).toHaveBeenCalledWith(['/auth/reset-password'], { replaceUrl: true });
+    navSpy.calls.reset();
+
+    // 4. Recovery event while on '/auth/login' -> redirects to /auth/reset-password
+    currentUrl = '/auth/login';
+    recoveryModeWritable.set(false);
+    TestBed.flushEffects();
+    recoveryModeWritable.set(true);
+    TestBed.flushEffects();
+    expect(navSpy).toHaveBeenCalledWith(['/auth/reset-password'], { replaceUrl: true });
+    navSpy.calls.reset();
+
+    // 5. Already on '/auth/reset-password' -> must NOT trigger duplicate navigation
+    currentUrl = '/auth/reset-password';
+    recoveryModeWritable.set(false);
+    TestBed.flushEffects();
+    recoveryModeWritable.set(true);
+    TestBed.flushEffects();
+    expect(navSpy).not.toHaveBeenCalled();
   });
 });

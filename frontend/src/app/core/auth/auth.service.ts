@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { User, UserRole } from '../models';
 import { ToastService } from '../services/toast.service';
@@ -37,6 +37,17 @@ export class AuthService {
         this.syncFromSupabaseSession(session);
       }
     }
+
+    // Defensive global handler: if PASSWORD_RECOVERY fires after Site URL fallback (e.g. / or /auth/login),
+    // redirect to /auth/reset-password once the recovery session is established.
+    effect(() => {
+      if (this.supabase.isRecoveryMode() && this.supabase.session()) {
+        const currentUrl = this.router.url || '';
+        if (!currentUrl.startsWith('/auth/reset-password')) {
+          this.router.navigate(['/auth/reset-password'], { replaceUrl: true });
+        }
+      }
+    });
   }
 
   private loadStoredUser(): User | null {
