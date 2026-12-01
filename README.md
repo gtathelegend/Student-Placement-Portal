@@ -19,8 +19,7 @@
 11. [Deployment (Vercel)](#11-deployment-vercel)
 12. [Security](#12-security)
 13. [Project Structure](#13-project-structure)
-14. [Screenshots](#14-screenshots)
-15. [Contribution & License](#15-contribution--license)
+14. [Contribution & License](#14-contribution--license)
 
 ---
 
@@ -362,19 +361,7 @@ Student-Placement-Portal/
 
 ---
 
-## 14. Screenshots
-
-*Screenshots are not yet committed to the repository. Add image assets under `docs/screenshots/` and link them below once captured:*
-
-- **Public Homepage (`/`)** — *[Placeholder: Landing page hero, features, and role overview]*
-- **Student Dashboard (`/student/dashboard`)** — *[Placeholder: Profile completion ring, stats, recommended drives, and upcoming interviews]*
-- **Student Profile (`/student/profile`)** — *[Placeholder: Academic records, skills, projects, certifications, experience, and resume upload]*
-- **Placement Drives (`/student/placement-drives`)** — *[Placeholder: Searchable, filterable drive listings and eligibility view]*
-- **Admin Dashboard (`/admin/dashboard`)** — *[Placeholder: Placement overview charts, recent applications, and management navigation]*
-
----
-
-## 15. Contribution & License
+## 14. Contribution & License
 
 ### Contributing
 1. Fork the repository and create a feature branch from `main`.
