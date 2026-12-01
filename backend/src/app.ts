@@ -48,3 +48,5 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
     error: err.message || 'Internal Server Error'
   });
 });
+
+export default app;
