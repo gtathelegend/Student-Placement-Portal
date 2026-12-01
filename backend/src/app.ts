@@ -12,9 +12,19 @@ import reportRoutes from './routes/report.routes';
 
 export const app = express();
 
+const allowedOrigins = Array.from(
+  new Set([
+    'http://localhost:4200',
+    'https://campusconnect.vedaangsharma.in',
+    ...(process.env.FRONTEND_URL
+      ? process.env.FRONTEND_URL.split(',').map(o => o.trim()).filter(Boolean)
+      : [])
+  ])
+);
+
 // Middlewares
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:4200',
+  origin: allowedOrigins,
   credentials: true
 }));
 app.use(express.json());
