@@ -1,0 +1,136 @@
+import { ApplicationConfig, ErrorHandler, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import {
+  LucideAngularModule,
+  Briefcase,
+  FileText,
+  CheckCircle,
+  Calendar,
+  ArrowRight,
+  Bell,
+  TrendingUp,
+  Clock,
+  Building2,
+  AlertCircle,
+  Search,
+  Filter,
+  Check,
+  X,
+  ChevronDown,
+  User,
+  Settings,
+  LogOut,
+  Menu,
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  Users,
+  Upload,
+  Download,
+  ExternalLink,
+  Plus,
+  GraduationCap,
+  Mail,
+  Phone,
+  MapPin,
+  Eye,
+  EyeOff,
+  Shield,
+  Save,
+  Video,
+  List,
+  CheckCheck,
+  Loader,
+  Edit2,
+  Circle,
+  Award,
+  UserPlus,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  XCircle,
+  Megaphone,
+  TrendingDown,
+  CheckCircle2,
+  Globe,
+  Camera
+} from 'lucide-angular';
+
+import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { GlobalErrorHandler } from './core/services/error-handler.service';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideAnimationsAsync(),
+    provideCharts(withDefaultRegisterables()),
+    importProvidersFrom(
+      LucideAngularModule.pick({
+        Briefcase,
+        Camera,
+        FileText,
+        CheckCircle,
+        Calendar,
+        ArrowRight,
+        Bell,
+        TrendingUp,
+        Clock,
+        Building2,
+        AlertCircle,
+        Search,
+        Filter,
+        Check,
+        X,
+        ChevronDown,
+        User,
+        Settings,
+        LogOut,
+        Menu,
+        ArrowLeft,
+        Bookmark,
+        BookmarkCheck,
+        Users,
+        Upload,
+        Download,
+        ExternalLink,
+        Plus,
+        GraduationCap,
+        Mail,
+        Phone,
+        MapPin,
+        Eye,
+        EyeOff,
+        Shield,
+        Save,
+        Video,
+        List,
+        CheckCheck,
+        Loader,
+        Edit2,
+        Circle,
+        Award,
+        UserPlus,
+        Trash2,
+        ChevronLeft,
+        ChevronRight,
+        XCircle,
+        Megaphone,
+        TrendingDown,
+        CheckCircle2,
+        Globe
+      })
+    ),
+    {
+      provide: ErrorHandler,
+      useClass: GlobalErrorHandler
+    }
+  ]
+};
+
