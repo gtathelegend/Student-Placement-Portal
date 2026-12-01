@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { User, UserRole } from '../models';
 import { ToastService } from '../services/toast.service';
 import { SupabaseService } from '../services/supabase.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -47,7 +48,7 @@ export class AuthService {
     }
   }
 
-  private async syncFromSupabaseSession(session: any): Promise<void> {
+  async syncFromSupabaseSession(session: any): Promise<void> {
     const sbUser = session.user;
     let role: UserRole = (sbUser.user_metadata?.['role'] as UserRole) || 'student';
     let name = sbUser.user_metadata?.['full_name'] || sbUser.email?.split('@')[0] || 'User';
@@ -158,6 +159,7 @@ export class AuthService {
           email: normalized,
           password: data.password,
           options: {
+            emailRedirectTo: this.getAuthRedirectUrl('/auth/verify-email'),
             data: {
               name: data.name,
               full_name: data.name,
@@ -234,7 +236,7 @@ export class AuthService {
     if (this.supabase.isConfigured()) {
       try {
         const { error } = await this.supabase.auth.resetPasswordForEmail(normalized, {
-          redirectTo: `${window.location.origin}/auth/login`
+          redirectTo: this.getAuthRedirectUrl('/auth/reset-password')
         });
         if (error) {
           this.toast.error(error.message || 'Failed to dispatch password reset email');
@@ -250,6 +252,43 @@ export class AuthService {
 
     this.toast.error('Password reset service is not configured. Please configure Supabase credentials.', 'Configuration Error');
     return false;
+  }
+
+  async updateRecoveredPassword(newPassword: string): Promise<{ ok: boolean; error?: string }> {
+    if (!this.supabase.isConfigured()) {
+      const msg = 'Password reset service is not configured. Please configure Supabase credentials.';
+      this.toast.error(msg, 'Configuration Error');
+      return { ok: false, error: msg };
+    }
+
+    try {
+      const { error } = await this.supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        this.toast.error(error.message || 'Failed to update password');
+        return { ok: false, error: error.message || 'Failed to update password' };
+      }
+
+      this.supabase.clearRecoveryMode();
+      await this.supabase.auth.signOut().catch(() => undefined);
+      localStorage.removeItem('cc_user');
+      localStorage.removeItem('cc_token');
+      this.currentUserSignal.set(null);
+      this.authTokenSignal.set(null);
+
+      this.toast.success('Password updated successfully! Please sign in with your new password.');
+      this.router.navigate(['/auth/login']);
+      return { ok: true };
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to update password';
+      this.toast.error(msg);
+      return { ok: false, error: msg };
+    }
+  }
+
+  getAuthRedirectUrl(path: string): string {
+    const base = (environment.frontendUrl || window.location.origin).replace(/\/+$/, '');
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    return `${base}${normalizedPath}`;
   }
 
   private navigateDashboard(role: string): void {

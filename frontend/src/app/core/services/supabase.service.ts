@@ -22,12 +22,16 @@ export class SupabaseService {
   private readonly userSignal = signal<User | null>(null);
   private readonly isInitializedSignal = signal<boolean>(false);
   private readonly isConfiguredSignal = signal<boolean>(false);
+  private readonly lastAuthEventSignal = signal<AuthChangeEvent | null>(null);
+  private readonly isRecoveryModeSignal = signal<boolean>(false);
 
   // Readonly public signal accessors
   readonly session = this.sessionSignal.asReadonly();
   readonly user = this.userSignal.asReadonly();
   readonly isInitialized = this.isInitializedSignal.asReadonly();
   readonly isConfigured = this.isConfiguredSignal.asReadonly();
+  readonly lastAuthEvent = this.lastAuthEventSignal.asReadonly();
+  readonly isRecoveryMode = this.isRecoveryModeSignal.asReadonly();
   readonly isAuthenticated = computed(() => !!this.sessionSignal());
 
   constructor() {
@@ -78,6 +82,12 @@ export class SupabaseService {
 
       this.clientInstance.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
         this.ngZone.run(() => {
+          this.lastAuthEventSignal.set(event);
+          if (event === 'PASSWORD_RECOVERY') {
+            this.isRecoveryModeSignal.set(true);
+          } else if (event === 'SIGNED_OUT') {
+            this.isRecoveryModeSignal.set(false);
+          }
           this.sessionSignal.set(session);
           this.userSignal.set(session ? session.user : null);
         });
@@ -87,6 +97,13 @@ export class SupabaseService {
       console.error('[SupabaseService] Error initializing Supabase client:', (err as Error).message);
       this.isInitializedSignal.set(true);
     }
+  }
+
+  /**
+   * Clears the password recovery mode flag once password update completes or user signs out.
+   */
+  clearRecoveryMode(): void {
+    this.isRecoveryModeSignal.set(false);
   }
 
   /**

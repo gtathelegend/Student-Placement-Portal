@@ -11,6 +11,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://api.campusconnect.vedaangsharma.in/api/v1',
+  frontendUrl: 'https://campusconnect.vedaangsharma.in',
   supabase: {
     url: '',
     anonKey: '',

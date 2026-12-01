@@ -56,6 +56,7 @@ const content = `// AUTO-GENERATED AT BUILD TIME BY scripts/generate-prod-env.mj
 export const environment = {
   production: true,
   apiUrl: 'https://api.campusconnect.vedaangsharma.in/api/v1',
+  frontendUrl: 'https://campusconnect.vedaangsharma.in',
   supabase: {
     url: ${JSON.stringify(supabaseUrl)},
     anonKey: ${JSON.stringify(supabaseAnonKey)},

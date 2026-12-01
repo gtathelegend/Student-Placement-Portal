@@ -12,6 +12,7 @@
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:5000/api/v1',
+  frontendUrl: 'http://localhost:4200',
   supabase: {
     url: '', // e.g. https://xyzcompany.supabase.co
     anonKey: '', // e.g. eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... or sbp_...
