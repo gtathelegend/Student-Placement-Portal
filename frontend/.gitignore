@@ -43,6 +43,8 @@ Thumbs.db
 
 # Local environment and credentials
 src/environments/environment.development.ts
+src/environments/environment.prod.ts
 src/environments/*.local.ts
 !src/environments/environment.development.example.ts
+!src/environments/environment.prod.example.ts
 

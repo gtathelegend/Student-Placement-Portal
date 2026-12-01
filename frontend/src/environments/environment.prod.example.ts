@@ -1,8 +1,9 @@
 // ==============================================================================
-// CampusConnect — Angular Production Environment
+// CampusConnect — Angular Production Environment Template
 // ==============================================================================
-// In production, Supabase public URL and publishable/anon key are injected
-// at CI/CD build time or via environment configuration.
+// Safe committed template. The actual environment.prod.ts file is generated
+// at build time by scripts/generate-prod-env.mjs from SUPABASE_URL and
+// SUPABASE_ANON_KEY environment variables and is excluded from Git.
 //
 // SECURITY: NEVER place SUPABASE_SERVICE_ROLE_KEY here.
 // ==============================================================================
