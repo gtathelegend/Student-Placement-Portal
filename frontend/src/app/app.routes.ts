@@ -6,6 +6,13 @@ import { StudentLayoutComponent } from './layouts/student-layout/student-layout.
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 
 export const routes: Routes = [
+  // Public Homepage
+  {
+    path: '',
+    loadComponent: () => import('./features/public/landing/landing.component').then(m => m.LandingComponent),
+    pathMatch: 'full'
+  },
+
   // Public Auth Module
   {
     path: 'auth',
@@ -36,7 +43,6 @@ export const routes: Routes = [
   { path: 'register', redirectTo: 'auth/register', pathMatch: 'full' },
   { path: 'forgot-password', redirectTo: 'auth/forgot-password', pathMatch: 'full' },
 
-  // Default Fallbacks
-  { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
-  { path: '**', redirectTo: 'auth/login' }
+  // Fallback
+  { path: '**', redirectTo: '' }
 ];
