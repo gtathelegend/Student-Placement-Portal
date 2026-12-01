@@ -1,0 +1,33 @@
+{
+  "name": "campus-connect",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CampusConnect – Modern University Student Placement Portal (Angular 19 + Supabase PostgreSQL + Node.js)",
+  "scripts": {
+    "start": "npm run env:sync && npm start --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "test": "npm test --prefix frontend -- --watch=false --browsers=ChromeHeadless",
+    "frontend:dev": "npm run env:sync && npm start --prefix frontend",
+    "frontend:build": "npm run build --prefix frontend",
+    "frontend:test": "npm test --prefix frontend",
+    "env:sync": "node scripts/sync-env.mjs",
+    "supabase:start": "npx supabase start",
+    "supabase:stop": "npx supabase stop",
+    "supabase:status": "npx supabase status",
+    "supabase:reset": "npx supabase db reset"
+  },
+  "keywords": [
+    "campus-connect",
+    "angular19",
+    "placement-portal",
+    "supabase",
+    "postgresql",
+    "tailwindcss"
+  ],
+  "author": "CampusConnect Team",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "dotenv": "^18.0.10"
+  }
+}

@@ -134,3 +134,23 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Angular
+.angular/
+frontend/.angular/
+frontend/dist/
+
+# Supabase Local
+supabase/.temp/
+
+# Environment Variables & Local Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/src/environments/environment.development.ts
+frontend/src/environments/*.local.ts
+!frontend/src/environments/environment.development.example.ts
+
